@@ -1,0 +1,749 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+title: "AI4SG Impact Card machine-readable schema"
+description: >-
+  Machine-readable representation of one AI4SG Impact Card. The schema
+  defines the canonical claim, eight core fields, optional profiles,
+  linked records, evidence boundaries, and stewardship metadata.
+  Validation confirms structural conformance, not the truth, adequacy, or
+  ethical acceptability of a claim.
+type: object
+additionalProperties: false
+required:
+  - schema_version
+  - record_metadata
+  - display_metadata
+  - canonical_claim
+  - fields
+properties:
+  schema_version:
+    type: string
+    const: "1.1.0"
+    description: "Version of this machine-readable schema."
+  record_metadata:
+    $ref: "#/$defs/record_metadata"
+  display_metadata:
+    $ref: "#/$defs/display_metadata"
+  canonical_claim:
+    $ref: "#/$defs/canonical_claim"
+  fields:
+    $ref: "#/$defs/core_fields"
+  provenance:
+    $ref: "#/$defs/provenance"
+  extensions:
+    type: object
+    description: >-
+      Optional implementation- or domain-specific properties. Extensions do not
+      alter the definitions of the eight core fields.
+    additionalProperties: true
+
+allOf:
+  - if:
+      properties:
+        record_metadata:
+          properties:
+            record_mode:
+              const: maintained
+          required: [record_mode]
+      required: [record_metadata]
+    then:
+      properties:
+        record_metadata:
+          required: [maintenance_state]
+          properties:
+            maintenance_state:
+              type: string
+              enum: [active, under_review, suspended, superseded, retired]
+            claim_steward:
+              properties:
+                status:
+                  const: assigned
+              required: [status]
+        fields:
+          properties:
+            responsibility_and_revision:
+              properties:
+                contestation_route:
+                  $ref: "#/$defs/non_empty_string"
+              required: [contestation_route]
+  - if:
+      properties:
+        record_metadata:
+          properties:
+            record_mode:
+              const: retrospective_reconstruction
+          required: [record_mode]
+      required: [record_metadata]
+    then:
+      required: [provenance]
+      properties:
+        record_metadata:
+          required: [maintenance_state]
+          properties:
+            maintenance_state:
+              type: "null"
+        provenance:
+          required:
+            - prepared_by
+            - source_authors_prepared_or_endorsed
+            - reconstruction_note
+
+$defs:
+  non_empty_string:
+    type: string
+    minLength: 1
+
+  string_array:
+    type: array
+    items:
+      $ref: "#/$defs/non_empty_string"
+    uniqueItems: true
+    default: []
+
+  non_empty_string_array:
+    type: array
+    items:
+      $ref: "#/$defs/non_empty_string"
+    minItems: 1
+    uniqueItems: true
+
+  profile:
+    type: string
+    enum:
+      - perception_and_prediction
+      - language_and_generative
+      - decision_and_optimization
+      - agentic_and_embodied
+
+  linked_record:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - record_type
+      - title
+    properties:
+      id:
+        $ref: "#/$defs/non_empty_string"
+        description: "Stable local identifier used for cross-references within this record."
+      record_type:
+        type: string
+        enum:
+          - dataset_documentation
+          - model_card
+          - factsheet
+          - system_card
+          - evaluation_report
+          - trial_report
+          - deployment_record
+          - audit
+          - impact_assessment
+          - publication
+          - proposal
+          - repository
+          - policy_or_governance_record
+          - other
+      title:
+        $ref: "#/$defs/non_empty_string"
+      uri:
+        type: string
+        format: uri-reference
+      citation:
+        type: string
+      version:
+        type: string
+      relationship:
+        type: string
+        description: "Relationship of the linked record to this Impact Card."
+    anyOf:
+      - required: [uri]
+      - required: [citation]
+
+  claim_steward:
+    type: object
+    additionalProperties: false
+    required: [status]
+    properties:
+      status:
+        type: string
+        enum: [assigned, unassigned]
+      name:
+        type: string
+      organization:
+        type: string
+      contact_uri:
+        type: string
+        format: uri-reference
+      unassigned_reason:
+        type: string
+        description: >-
+          Reason stewardship is unassigned, especially for a third-party
+          retrospective reconstruction.
+    allOf:
+      - if:
+          properties:
+            status:
+              const: assigned
+          required: [status]
+        then:
+          anyOf:
+            - required: [name]
+            - required: [organization]
+      - if:
+          properties:
+            status:
+              const: unassigned
+          required: [status]
+        then:
+          required: [unassigned_reason]
+
+  record_metadata:
+    type: object
+    additionalProperties: false
+    required:
+      - identifier
+      - version
+      - record_mode
+      - claim_steward
+      - activated_profiles
+      - linked_records
+    properties:
+      identifier:
+        $ref: "#/$defs/non_empty_string"
+        description: "Persistent identifier for this claim record."
+      version:
+        $ref: "#/$defs/non_empty_string"
+        description: "Version of this claim record."
+      record_mode:
+        type: string
+        enum:
+          - maintained
+          - retrospective_reconstruction
+      maintenance_state:
+        oneOf:
+          - type: string
+            enum: [active, under_review, suspended, superseded, retired]
+          - type: "null"
+        description: >-
+          Maintenance state for a maintained record. It must be null for a
+          retrospective reconstruction without accepted continuing stewardship.
+      issued_on:
+        type: string
+        format: date
+      revised_on:
+        type: string
+        format: date
+      claim_steward:
+        $ref: "#/$defs/claim_steward"
+      activated_profiles:
+        type: array
+        items:
+          $ref: "#/$defs/profile"
+        uniqueItems: true
+      artifact_types:
+        type: array
+        items:
+          type: string
+          enum:
+            - dataset
+            - model
+            - system
+            - evaluation
+            - deployment
+            - audit
+            - policy
+            - service
+            - agent
+            - robot
+            - other
+        uniqueItems: true
+        default: []
+      linked_records:
+        type: array
+        items:
+          $ref: "#/$defs/linked_record"
+        minItems: 1
+      supersedes:
+        type: string
+        format: uri-reference
+      superseded_by:
+        type: string
+        format: uri-reference
+      revision_reason:
+        type: string
+      keywords:
+        $ref: "#/$defs/string_array"
+
+  display_metadata:
+    type: object
+    additionalProperties: false
+    required:
+      - status
+      - ai_contribution
+      - context
+      - lifecycle
+    description: >-
+      Compact metadata displayed on the human-readable card. These four fields
+      match the ACCESS worked-card format. The display field named "status" is
+      a human-readable characterization such as "evaluated intervention claim";
+      it is distinct from record_metadata.maintenance_state.
+    properties:
+      status:
+        $ref: "#/$defs/non_empty_string"
+      ai_contribution:
+        $ref: "#/$defs/non_empty_string"
+      context:
+        $ref: "#/$defs/non_empty_string"
+      lifecycle:
+        $ref: "#/$defs/non_empty_string"
+
+  canonical_claim:
+    type: object
+    additionalProperties: false
+    required:
+      - statement
+      - population_or_environment
+      - context
+      - ai_contribution
+      - intermediate_change
+      - mechanism
+      - social_outcome
+      - enabling_conditions
+    properties:
+      statement:
+        $ref: "#/$defs/non_empty_string"
+        description: >-
+          Complete canonical sentence: For [population or environment] in
+          [context], [AI contribution] is expected to produce [intermediate
+          change] through [mechanism], thereby contributing to [social outcome],
+          provided that [enabling conditions] hold. The structured components must
+          be semantically consistent with this statement.
+      claim_mode:
+        type: string
+        enum: [prospective, observed, mixed]
+        default: prospective
+      population_or_environment:
+        $ref: "#/$defs/non_empty_string"
+      context:
+        $ref: "#/$defs/non_empty_string"
+      ai_contribution:
+        $ref: "#/$defs/non_empty_string"
+      intermediate_change:
+        $ref: "#/$defs/non_empty_string"
+      mechanism:
+        $ref: "#/$defs/non_empty_string"
+      social_outcome:
+        $ref: "#/$defs/non_empty_string"
+      enabling_conditions:
+        $ref: "#/$defs/non_empty_string_array"
+
+  scope:
+    type: object
+    additionalProperties: false
+    required:
+      - population_or_environment
+      - context
+    properties:
+      population_or_environment:
+        $ref: "#/$defs/non_empty_string"
+      context:
+        $ref: "#/$defs/non_empty_string"
+      jurisdiction:
+        type: string
+      time_horizon:
+        type: string
+      lifecycle_stage:
+        type: string
+      comparison_condition:
+        type: string
+
+  stakeholder_basis:
+    type: object
+    additionalProperties: false
+    required: [defined_by]
+    properties:
+      defined_by:
+        $ref: "#/$defs/non_empty_string_array"
+      material_disagreement:
+        type: [string, "null"]
+      unrepresented_perspectives:
+        $ref: "#/$defs/string_array"
+      participation_or_consultation:
+        $ref: "#/$defs/string_array"
+
+  the_good:
+    type: object
+    additionalProperties: false
+    required:
+      - response
+      - intended_social_outcome
+      - stakeholder_basis
+    properties:
+      response:
+        $ref: "#/$defs/non_empty_string"
+      intended_social_outcome:
+        $ref: "#/$defs/non_empty_string"
+      affected_people_or_environments:
+        $ref: "#/$defs/string_array"
+      stakeholder_basis:
+        $ref: "#/$defs/stakeholder_basis"
+
+  the_claim:
+    type: object
+    additionalProperties: false
+    required:
+      - response
+      - proposition
+      - scope
+      - observed_or_prospective
+    properties:
+      response:
+        $ref: "#/$defs/non_empty_string"
+      proposition:
+        $ref: "#/$defs/non_empty_string"
+      scope:
+        $ref: "#/$defs/scope"
+      observed_or_prospective:
+        type: string
+        enum: [observed, prospective, mixed]
+
+  alternative:
+    type: object
+    additionalProperties: false
+    required: [name]
+    properties:
+      name:
+        $ref: "#/$defs/non_empty_string"
+      alternative_type:
+        type: string
+        enum:
+          - simpler_technology
+          - nontechnical_intervention
+          - workflow_change
+          - public_investment
+          - direct_service
+          - other
+      reason_not_selected_or_role_in_comparison:
+        type: string
+
+  why_ai:
+    type: object
+    additionalProperties: false
+    required:
+      - response
+      - ai_role
+      - alternatives
+    properties:
+      response:
+        $ref: "#/$defs/non_empty_string"
+      ai_role:
+        $ref: "#/$defs/non_empty_string"
+      bottleneck:
+        type: string
+      alternatives:
+        type: array
+        items:
+          $ref: "#/$defs/alternative"
+        minItems: 1
+      contextual_reason_ai_adds_value:
+        type: string
+
+  pathway_step:
+    type: object
+    additionalProperties: false
+    required:
+      - order
+      - stage
+      - description
+    properties:
+      order:
+        type: integer
+        minimum: 1
+      stage:
+        type: string
+        enum:
+          - ai_input
+          - ai_contribution
+          - technical_output
+          - human_or_institutional_action
+          - intermediate_outcome
+          - social_outcome
+          - other
+      description:
+        $ref: "#/$defs/non_empty_string"
+      responsible_actor:
+        type: string
+      required_condition:
+        type: string
+      evidence_state:
+        type: string
+        enum:
+          - supported_by_reported_evidence
+          - inferred_under_stated_assumptions
+          - not_examined_or_not_established
+
+  pathway:
+    type: object
+    additionalProperties: false
+    required:
+      - response
+      - steps
+    properties:
+      response:
+        $ref: "#/$defs/non_empty_string"
+      steps:
+        type: array
+        items:
+          $ref: "#/$defs/pathway_step"
+        minItems: 4
+      decision_points:
+        $ref: "#/$defs/string_array"
+      remaining_human_or_institutional_actions:
+        $ref: "#/$defs/string_array"
+
+  enabling_condition:
+    type: object
+    additionalProperties: false
+    required: [condition]
+    properties:
+      condition:
+        $ref: "#/$defs/non_empty_string"
+      condition_type:
+        type: string
+        enum:
+          - data
+          - infrastructure
+          - service
+          - policy_or_legal_authority
+          - institutional_capacity
+          - access
+          - maintenance
+          - human_judgment
+          - funding
+          - other
+      availability_in_documented_context:
+        type: string
+        enum: [available, partly_available, unavailable, unknown]
+
+  additionality_and_dependencies:
+    type: object
+    additionalProperties: false
+    required:
+      - response
+      - ai_specific_contribution
+      - enabling_conditions
+    properties:
+      response:
+        $ref: "#/$defs/non_empty_string"
+      ai_specific_contribution:
+        $ref: "#/$defs/non_empty_string"
+      non_ai_contributions:
+        $ref: "#/$defs/string_array"
+      enabling_conditions:
+        type: array
+        items:
+          $ref: "#/$defs/enabling_condition"
+        minItems: 1
+      ai_contribution_isolated_by_evaluation:
+        type: [boolean, "null"]
+      attribution_note:
+        type: string
+
+  distribution:
+    type: object
+    additionalProperties: false
+    required: [response]
+    properties:
+      response:
+        $ref: "#/$defs/non_empty_string"
+      expected_beneficiaries:
+        $ref: "#/$defs/string_array"
+      excluded_or_underserved_groups:
+        $ref: "#/$defs/string_array"
+      groups_absent_from_evaluation:
+        $ref: "#/$defs/string_array"
+      labor_and_cost_bearers:
+        $ref: "#/$defs/string_array"
+      surveillance_or_control_effects:
+        $ref: "#/$defs/string_array"
+      trade_offs_and_counter_effects:
+        $ref: "#/$defs/string_array"
+      distributional_evidence_record_ids:
+        $ref: "#/$defs/string_array"
+
+  evidence_item:
+    type: object
+    additionalProperties: false
+    required:
+      - proposition
+      - evidence_state
+    properties:
+      proposition:
+        $ref: "#/$defs/non_empty_string"
+      evidence_state:
+        type: string
+        enum:
+          - supported_by_reported_evidence
+          - inferred_under_stated_assumptions
+          - not_examined_or_not_established
+      source_record_ids:
+        $ref: "#/$defs/string_array"
+      evaluated_scope:
+        type: string
+      assumptions_or_limitations:
+        $ref: "#/$defs/string_array"
+      revision_or_disconfirmation_condition:
+        type: string
+    allOf:
+      - if:
+          properties:
+            evidence_state:
+              const: supported_by_reported_evidence
+          required: [evidence_state]
+        then:
+          required: [source_record_ids, evaluated_scope]
+          properties:
+            source_record_ids:
+              $ref: "#/$defs/non_empty_string_array"
+            evaluated_scope:
+              $ref: "#/$defs/non_empty_string"
+      - if:
+          properties:
+            evidence_state:
+              const: inferred_under_stated_assumptions
+          required: [evidence_state]
+        then:
+          required: [assumptions_or_limitations]
+          properties:
+            assumptions_or_limitations:
+              $ref: "#/$defs/non_empty_string_array"
+
+  evidence_boundary:
+    type: object
+    additionalProperties: false
+    required:
+      - reported_evidence_establishes
+      - proposed_social_interpretation_depends_on
+      - work_does_not_establish
+    properties:
+      reported_evidence_establishes:
+        $ref: "#/$defs/non_empty_string"
+      proposed_social_interpretation_depends_on:
+        $ref: "#/$defs/non_empty_string"
+      work_does_not_establish:
+        $ref: "#/$defs/non_empty_string"
+      evidence_items:
+        type: array
+        items:
+          $ref: "#/$defs/evidence_item"
+        default: []
+
+  revision_trigger:
+    type: object
+    additionalProperties: false
+    required:
+      - trigger
+      - affected_fields
+      - possible_action
+    properties:
+      trigger:
+        $ref: "#/$defs/non_empty_string"
+      affected_fields:
+        type: array
+        items:
+          type: string
+          enum:
+            - the_good
+            - the_claim
+            - why_ai
+            - pathway
+            - additionality_and_dependencies
+            - distribution
+            - evidence_boundary
+            - responsibility_and_revision
+            - metadata
+            - canonical_claim
+        minItems: 1
+        uniqueItems: true
+      possible_action:
+        type: string
+        enum:
+          - correct
+          - revise
+          - narrow
+          - transfer
+          - place_under_review
+          - suspend
+          - supersede
+          - retire
+
+  responsibility_and_revision:
+    type: object
+    additionalProperties: false
+    required:
+      - response
+      - contestation_route
+      - revision_triggers
+    properties:
+      response:
+        $ref: "#/$defs/non_empty_string"
+      contestation_route:
+        type: [string, "null"]
+        description: >-
+          Accessible route for correction or challenge; may be null for an
+          unmaintained retrospective reconstruction.
+      revision_triggers:
+        type: array
+        items:
+          $ref: "#/$defs/revision_trigger"
+        minItems: 1
+      transfer_conditions:
+        $ref: "#/$defs/string_array"
+      suspension_conditions:
+        $ref: "#/$defs/string_array"
+      retirement_conditions:
+        $ref: "#/$defs/string_array"
+
+  core_fields:
+    type: object
+    additionalProperties: false
+    required:
+      - the_good
+      - the_claim
+      - why_ai
+      - pathway
+      - additionality_and_dependencies
+      - distribution
+      - evidence_boundary
+      - responsibility_and_revision
+    properties:
+      the_good:
+        $ref: "#/$defs/the_good"
+      the_claim:
+        $ref: "#/$defs/the_claim"
+      why_ai:
+        $ref: "#/$defs/why_ai"
+      pathway:
+        $ref: "#/$defs/pathway"
+      additionality_and_dependencies:
+        $ref: "#/$defs/additionality_and_dependencies"
+      distribution:
+        $ref: "#/$defs/distribution"
+      evidence_boundary:
+        $ref: "#/$defs/evidence_boundary"
+      responsibility_and_revision:
+        $ref: "#/$defs/responsibility_and_revision"
+
+  provenance:
+    type: object
+    additionalProperties: false
+    properties:
+      prepared_by:
+        $ref: "#/$defs/non_empty_string_array"
+      prepared_for:
+        type: string
+      source_authors_prepared_or_endorsed:
+        type: boolean
+      reconstruction_note:
+        type: string
+      source_record_ids:
+        $ref: "#/$defs/string_array"
