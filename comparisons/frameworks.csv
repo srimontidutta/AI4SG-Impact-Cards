@@ -1,0 +1,25 @@
+approach,primary_object,central_concern,linkage,source
+Data Statements,"Dataset, especially language data","Language varieties, speakers, collection context and generalization",Stakeholder and population scope,https://doi.org/10.1162/tacl_a_00041
+Datasheets for Datasets,Dataset,"Motivation, composition, collection, preprocessing, uses, distribution and maintenance",Data provenance and use constraints,https://doi.org/10.1145/3458723
+Data Cards,Dataset,Purposeful documentation for dataset stakeholders,Accessible dataset information and provenance,https://doi.org/10.1145/3531146.3533231
+Model Cards,Trained model,"Intended uses, evaluation and performance across relevant groups",Model evidence and scope,https://doi.org/10.1145/3287560.3287596
+FactSheets,AI service,Supplier declarations and service characteristics,Service-level evidence and governance,https://doi.org/10.1147/JRD.2019.2942288
+System Cards for AI-Based Decision-Making,AI decision system,System documentation for public-policy decision-making,System context and components,https://arxiv.org/abs/2203.04754
+Use Case Cards,Intended AI use,"UML-based reporting of use cases, context and relevant requirements",Operational context and use-specific constraints,https://doi.org/10.1007/s10676-024-09757-7
+CONSORT-AI,Trial report,Reporting randomized trials of AI interventions,Intervention design and evaluated results,https://doi.org/10.1038/s41591-020-1034-x
+SPIRIT-AI,Trial protocol,Reporting planned trials involving AI,Evaluation design and prospective protocol,https://doi.org/10.1038/s41591-020-1037-7
+End-to-end internal algorithmic auditing,Organizational auditing process,Audit activities throughout development and deployment,Audit evidence and institutional accountability,https://doi.org/10.1145/3351095.3372873
+Algorithmic impact assessment (Metcalf et al.),Assessment and accountability practices,Co-construction of impacts in institutional settings,Normative and governance context,https://doi.org/10.1145/3442188.3445935
+NIST AI RMF 1.0,AI risk-management framework,"Govern, map, measure and manage risks",Risk and governance records,https://doi.org/10.6028/NIST.AI.100-1
+NIST Generative AI Profile,Generative AI risk-management guidance,Profile for generative AI-related risks and actions,Relevant risk and control information,https://doi.org/10.6028/NIST.AI.600-1
+ISO/IEC 42005:2025,AI system impact assessment,Lifecycle guidance for assessment of potential impacts,Assessment information; public-scope comparison only,https://www.iso.org/standard/42005
+PRAISE,Ethical assurance argument,Structured argument organized around ethical principles,Ethical acceptability and supporting evidence,https://doi.org/10.1007/s43681-023-00297-2
+Impact Assessment Card,AI use and communicated impacts,"Benefits, risks, mitigations, technical and accountability information",Public impact communication,https://doi.org/10.1145/3757482
+SOLIAS,Social-impact claim-evidence alignment,Evidence-level classification and calibration of social-impact conclusions in NLP research,Interpretation of reported findings within Field 7 (Evidence Boundary),https://aclanthology.org/2026.nlp4pi-1.35/
+AI4SG Impact Cards,Bounded social-benefit proposition,"Canonical claim, eight fields, evidence and stewardship",Claim-centered record linked to complementary documents,https://github.com/srimontidutta/AI4SG-Impact-Cards
+TRIPOD+AI,Clinical prediction model report,Reporting clinical prediction model studies using regression or machine learning,Prediction model evaluation and applicability,https://doi.org/10.1136/bmj-2023-078378
+DECIDE-AI,Early-stage clinical evaluation,Reporting early-stage live clinical evaluation of AI-based decision support systems,Implementation and human-action links,https://doi.org/10.1136/bmj-2022-070904
+PRISMA 2020,Systematic review report,Transparent review methods and results,Review methods complement claim extraction,https://doi.org/10.1136/bmj.n71
+TIDieR,Intervention description,Intervention components and replication,Intervention components and AI-specific additionality,https://doi.org/10.1136/bmj.g1687
+STROBE,Observational study report,"Design, analysis and interpretation",Observed scope and limitations,https://doi.org/10.1371/journal.pmed.0040296
+Human-centered AI transparency roadmap,Research agenda for transparency,Stakeholder goals and information needs,Audience-sensitive communication,https://doi.org/10.1162/99608f92.8036d03b
